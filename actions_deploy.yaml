@@ -1,0 +1,65 @@
+name: Deploy to EKS
+
+inputs:
+  aws-region:
+    description: 'AWS region'
+    required: true
+
+  cluster-name:
+    description: 'EKS cluster name'
+    required: true
+
+  namespace:
+    description: 'Kubernetes namespace'
+    required: true
+
+  release-name:
+    description: 'Helm release name'
+    required: true
+
+  image-repository:
+    description: 'Docker image repository'
+    required: true
+
+  image-tag:
+    description: 'Docker image tag'
+    required: true
+
+  folder-path:
+    description: 'Path to the Helm chart folder'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+
+  - name: install Helm
+    uses: azure/setup-helm@v3
+    with:
+      version: v3.12.0
+
+  - name: configure EKS config
+    shell: bash
+    env:
+      AWS_REGION: ${{ inputs.aws-region }}
+      CLUSTER_NAME: ${{ inputs.cluster-name }}
+    run: |
+      aws eks update-kubeconfig --region $AWS_REGION --name $CLUSTER_NAME
+
+  - name: Deploy using Helm
+    shell: bash
+    env:
+      NAMESPACE: ${{ inputs.namespace }}
+      RELEASE_NAME: ${{ inputs.release-name }}
+      IMAGE_REPOSITORY: ${{ inputs.image-repository }}
+      IMAGE_TAG: ${{ inputs.image-tag }}
+      FOLDERPATH: ${{ inputs.folder-path }}
+    run: |
+      echo "Starting Helm deployment: $RELEASE_NAME"
+
+      helm upgrade --install $RELEASE_NAME $FOLDERPATH \
+        --namespace $NAMESPACE \
+        --set image.repository=$IMAGE_REPOSITORY \
+        --set image.tag=$IMAGE_TAG
+        --wait \
+        --timeout 5m

@@ -9,10 +9,6 @@ inputs:
     description: 'Docker image tag'
     required: true
 
-  docker-build-context:
-    description: 'Docker build context'
-    required: true
-    default: '.'
 runs:
   using: 'composite'
   steps:
@@ -24,9 +20,10 @@ runs:
     uses: aws-actions/amazon-ecr-login@v2
 
   - name: Build and push docker image
+    id: build-and-push
     uses: docker/build-push-action@v5
     with:
-      context: ${{ inputs.docker-build-context }}
+      context: .
       platforms: linux/amd64
       push: true
       tags: ${{ inputs.image }}:${{ inputs.image-tag }}
