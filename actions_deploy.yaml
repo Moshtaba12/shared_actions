@@ -62,4 +62,22 @@ runs:
         --set image.repository=$IMAGE_REPOSITORY \
         --set image.tag=$IMAGE_TAG
         --wait \
-        --timeout 5m
+        --timeout 5m &
+
+      HELM_PID=$!
+
+      while kill -0 $HELM_PID 2> /dev/null; do
+        printf "Helm deployment is still in progress... %02d:%02d elapsed\n" $((SECONDS/60)) $((SECONDS%60))
+        sleep 10
+      done
+
+      if wait $HELM_PID; then
+        echo "Helm deployment completed successfully."
+        printf "Total time taken: %02d:%02d\n" $((SECONDS/60)) $((SECONDS%60))
+
+        helm status $RELEASE_NAME --namespace $NAMESPACE
+        
+      else
+        echo "::error::Helm deployment failed."
+        exit 1
+      fi
