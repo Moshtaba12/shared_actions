@@ -9,6 +9,9 @@ inputs:
     description: 'Docker image tag'
     required: true
 
+  context:
+    description: 'Path to the Docker build context'
+    required: true
 runs:
   using: 'composite'
   steps:
@@ -23,7 +26,7 @@ runs:
     id: build-and-push
     uses: docker/build-push-action@v5
     with:
-      context: .
+      context: ${{ inputs.context }}
       platforms: linux/amd64
       push: true
       tags: ${{ inputs.image }}:${{ inputs.image-tag }}
