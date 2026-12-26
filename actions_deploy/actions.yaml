@@ -56,6 +56,9 @@ runs:
       FOLDERPATH: ${{ inputs.folder-path }}
     run: |
       echo "Starting Helm deployment: $RELEASE_NAME"
+      set -e 
+
+      SECONDS=0
 
       helm upgrade --install $RELEASE_NAME $FOLDERPATH \
         --namespace $NAMESPACE \
